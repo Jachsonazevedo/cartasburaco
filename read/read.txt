@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Schola da Mente - Buraco da Mente</title>
+    <style>
+        /* * =========================================
+         * ESTILOS GERAIS E ACESSIBILIDADE 
+         * Foco: Alto contraste, fontes grandes, áreas de toque generosas.
+         * Tema: Cassino Elegante (Verde Escuro e Dourado)
+         * =========================================
+         */
+        :root {
+            --bg-color: #0d2b1d; /* Verde mesa de cassino profundo */
+            --accent-color: #d4af37; /* Dourado */
+            --text-color: #ffffff;
+            --card-white: #fdfdfd;
+            --card-red: #d40000;
+            --card-black: #1a1a1a;
+            --button-primary: #2e8b57; /* Verde SeaGreen */
+            --button-hover: #3cb371;
+            --button-secondary: #555;
+            --chat-bg: #fffceb; /* Amarelo clarinho papel */
+            --chat-text: #333;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Evita rolagem da página inteira */
+        }
+
+        h1, h2, h3 { margin: 0; text-align: center; }
+        p { margin: 10px 0; line-height: 1.5; }
+
+        /* Tipografia Acessível */
+        .text-large { font-size: 1.3rem; }
+        .text-xl { font-size: 2rem; font-weight: bold; }
+        .gold-text { color: var(--accent-color); text-shadow: 1px 1px 2px #000; }
+
+        /* --- GERENCIAMENTO DE TELAS --- */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            padding: 20px;
+            animation: fadeIn 0.5s ease;
+            overflow-y: auto; /* Permite rolagem se conteúdo for muito grande (mobile) */
+        }
+
+        .screen.active { display: flex; }
+        
+        /* Centralizar conteúdo na tela ativa, mas permitir flex-start se for muito longo */
+        .screen-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- COMPONENTES DE UI --- */
+        
+        /* Inputs */
+        input[type="text"] {
+            font-size: 1.5rem;
+            padding: 15px;
+            border-radius: 10px;
+            border: 3px solid var(--accent-color);
+            margin: 20px 0;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            background: #fff;
+            color: #333;
+        }
+
+        /* Botões */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            border: none;
+        }
+        
+        .btn-main {
+            background-color: var(--accent-color);
+            color: #0d2b1d;
+            padding: 15px 40px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            margin: 10px;
+        }
+        .btn-main:hover { background-color: #eac756; }
+        .btn-main:active { transform: scale(0.96); }
+
+        .btn-action {
+            background-color: #e0e0e0;
+            color: #333;
+            padding: 12px 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            margin: 5px;
+            border: 2px solid #ccc;
+            min-width: 120px;
+        }
+        .btn-action:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-action.highlight { 
+            background-color: var(--accent-color); 
+            color: #000; 
+            border-color: #b8962e;
+            animation: pulse 2s infinite; 
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #ccc;
+            border: 1px solid #777;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 5px;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* --- TELA DE SELEÇÃO DE IA --- */
+        .ai-cards-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .ai-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--accent-color);
+            border-radius: 15px;
+            padding: 20px;
+            width: 280px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .ai-card:hover { background: rgba(255, 255, 255, 0.2); }
+        .ai-card h3 { color: var(--accent-color); font-size: 1.5rem; margin-bottom: 10px; }
+        
+        .ai-avatar {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: #eee;
+            color: #333;
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px auto;
+            border: 4px solid var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* --- MESA DE JOGO --- */
+        #game-layout {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Topo: IA */
+        .game-header {
+            flex: 0 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .ai-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        
+        /* Balão de Fala */
+        .chat-bubble {
+            position: absolute;
+            top: 70px;
+            left: 10px;
+            background-color: var(--chat-bg);
+            color: var(--chat-text);
+            padding: 12px 18px;
+            border-radius: 15px;
+            border-top-left-radius: 0;
+            font-size: 1.1rem;
+            width: 260px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(-10px) scale(0.9);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            font-weight: 500;
+        }
+        .chat-bubble::before {
+            content: "";
+            position: absolute;
+            top: -10px; left: 0;
+            border-width: 0 10px 10px 0;
+            border-style: solid;
+            border-color: transparent var(--chat-bg) transparent transparent;
+        }
+        .chat-bubble.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+        .score-board {
+            text-align: right;
+            font-size: 1.2rem;
+            background: rgba(0,0,0,0.4);
+            padding: 5px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--accent-color);
+        }
+
+        /* Centro: Mesa */
+        .game-table {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 10px;
+            gap: 20px;
+        }
+
+        .decks-row {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .pile {
+            width: 90px; height: 126px; /* Proporção carta */
+            border-radius: 8px;
+            border: 2px dashed rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .pile-label {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* Jogos Baixados */
+        .melds-container {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .melds-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            padding: 5px;
+            min-height: 60px;
+        }
+        .melds-label {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            width: 100%;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 5px;
+        }
+        .meld-group {
+            display: flex;
+            background: rgba(255,255,255,0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Área do Jogador */
+        .player-zone {
+            flex: 0 0 auto;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 1px solid var(--accent-color);
+        }
+
+        .status-msg {
+            font-size: 1.3rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            text-align: center;
+            min-height: 1.6em;
+            font-weight: bold;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .hand-container {
+            display: flex;
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px 10px 10px 10px;
+            min-height: 150px;
+            justify-content: center; /* Centraliza se poucas cartas */
+        }
+        /* Ajuste para mobile se muitas cartas */
+        .hand-container { justify-content: flex-start; } 
+        @media (min-width: 768px) { .hand-container { justify-content: center; } }
+
+        /* --- CARTAS --- */
+        .card {
+            width: 80px; height: 112px;
+            background-color: var(--card-white);
+            border-radius: 8px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-right: -30px; /* Sobreposição para leque */
+            user-select: none;
+        }
+        .card:hover { transform: translateY(-10px); z-index: 50; }
+        .card:last-child { margin-right: 0; }
+        
+        .card.red { color: var(--card-red); }
+        .card.black { color: var(--card-black); }
+        
+        .card-corner { display: flex; flex-direction: column; line-height: 0.9; align-items: center; }
+        .card-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.2rem; }
+        .card-corner.bottom { transform: rotate(180deg); position: absolute; bottom: 5px; right: 5px; }
+
+        .card.selected {
+            transform: translateY(-25px);
+            box-shadow: 0 0 15px gold;
+            border: 3px solid var(--accent-color);
+            z-index: 100;
+        }
+
+        .card-back {
+            background: repeating-linear-gradient(
+                135deg,
+                #800000,
+                #800000 10px,
+                #a52a2a 10px,
+                #a52a2a 20px
+            );
+            border: 2px solid #fff;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .card-back::after {
+            content: "♣";
+            font-size: 3rem;
+            color: rgba(255,255,255,0.2);
+        }
+
+        /* Mini carta para melds */
+        .card.mini {
+            width: 45px; height: 63px;
+            font-size: 0.8rem;
+            margin-right: -25px;
+            cursor: default;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        .card.mini:hover { transform: none; }
+        .card.mini .card-center { font-size: 1.2rem; }
+
+        /* --- MODAL E TOASTS --- */
+        .modal-overlay {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center; align-items: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal-box {
+            background: #fff;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            border: 5px solid var(--accent-color);
+            position: relative;
+        }
+        .modal-close {
+            position: absolute; top: 10px; right: 15px;
+            font-size: 2rem; color: #333; cursor: pointer; font-weight: bold;
+        }
+
+        /* Estilo do Tutorial Visual */
+        .tutorial-step { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .tutorial-step strong { color: var(--button-primary); font-size: 1.2rem; display: block; margin-bottom: 5px; }
+        
+        .visual-guide {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+            background: #eee; padding: 15px; border-radius: 10px; margin-top: 10px;
+        }
+        .guide-box {
+            border: 2px dashed #999; padding: 10px; background: #fff; text-align: center; font-size: 0.9rem;
+            border-radius: 5px; flex: 1; min-width: 100px;
+        }
+        .guide-arrow { align-self: center; font-size: 1.5rem; color: var(--button-primary); }
+
+        /* Toast */
+        #toast {
+            visibility: hidden;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 16px 30px;
+            position: fixed;
+            z-index: 3000;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 50px; opacity: 0;} to {bottom: 100px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 100px; opacity: 1;} to {bottom: 50px; opacity: 0;} }
+
+        /* Responsividade Mobile */
+        @media (max-width: 600px) {
+            .card { width: 60px; height: 84px; font-size: 1rem; margin-right: -20px; }
+            .card-center { font-size: 1.5rem; }
+            .text-xl { font-size: 1.5rem; }
+            .btn-main { font-size: 1.1rem; padding: 12px 30px; }
+            .ai-card { width: 100%; }
+            .btn-action { padding: 10px; font-size: 0.9rem; min-width: auto; flex: 1; }
+            .status-msg { font-size: 1rem; }
+            .chat-bubble { width: 200px; left: 0; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. TELA DE BOAS-VINDAS -->
+    <div id="screen-welcome" class="screen active">
+        <div class="screen-content">
+            <h1 class="gold-text text-xl" style="margin-bottom:10px;">Schola da Mente</h1>
+            <h2 style="font-weight:normal; margin-bottom:30px;">Buraco da Mente</h2>
+            
+            <p class="text-large" style="text-align:center;">
+                Centro de treinamento da mente com cartas.<br>Simples, divertido e fácil de jogar.
+            </p>
+
+            <input type="text" id="player-name-input" placeholder="Digite seu nome" aria-label="Seu nome">
+            
+            <button class="btn-main" onclick="goToSelection()">Continuar</button>
+            
+            <p style="margin-top:40px; font-style:italic; color:#aaa; font-size:0.9rem;">
+                "Exercite sua memória brincando."
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. TELA DE SELEÇÃO DE PARCEIRO (IA) -->
+    <div id="screen-selection" class="screen">
+        <div class="screen-content">
+            <h2 id="greeting-text" class="text-xl">Olá! Com quem você quer jogar?</h2>
+            <p class="text-large">Escolha seu parceiro de jogo para hoje:</p>
+
+            <div class="ai-cards-container">
+                <!-- Bia -->
+                <div class="ai-card" onclick="startGame('Bia', 'easy')">
+                    <div class="ai-avatar" style="background:#ffe4e1; border-color:#ff69b4;">B</div>
+                    <h3>Bia, a Iniciante</h3>
+                    <p>Bia joga devagar, explica mais e é ideal para quem está começando.</p>
+                    <button class="btn-main" style="font-size:1rem; padding:10px 20px; background: #ff69b4; color:#fff;">Jogar com Bia</button>
+                </div>
+
+                <!-- Leo -->
+                <div class="ai-card" onclick="startGame('Leo', 'medium')">
+                    <div class="ai-avatar" style="background:#e0ffff; border-color:#00bfff;">L</div>
+                    <h3>Leo, o Experiente</h3>
+                    <p>Leo joga bem, pensa um pouco mais e é um bom desafio.</p>
+                    <button class="btn-main" style="font-size:1rem; padding:10px 20px; background: #00bfff; color:#fff;">Jogar com Leo</button>
+                </div>
+
+                <!-- Jack -->
+                <div class="ai-card" onclick="startGame('Jack', 'hard')">
+                    <div class="ai-avatar" style="background:#e6e6fa; border-color:#9370db;">J</div>
+                    <h3>Mestre Jack</h3>
+                    <p>Mestre Jack adora estratégia e é o maior desafio da mesa.</p>
+                    <button class="btn-main" style="font-size:1rem; padding:10px 20px; background: #9370db; color:#fff;">Jogar com Jack</button>
+                </div>
+            </div>
+            
+            <button class="btn-secondary" onclick="showScreen('screen-welcome')" style="margin-top:30px; font-size:1.1rem;">Voltar</button>
+        </div>
+    </div>
+
+    <!-- 3. TELA DO JOGO (MESA) -->
+    <div id="screen-game" class="screen">
+        <div id="game-layout">
+            
+            <!-- HEADER: IA e Placar -->
+            <div class="game-header">
+                <div class="ai-info">
+                    <div class="ai-avatar" id="game-ai-avatar" style="width:60px; height:60px; font-size:1.8rem; margin:0;">?</div>
+                    <div>
+                        <div id="game-ai-name" style="font-weight:bold; font-size:1.2rem;">IA</div>
+                        <div style="font-size:0.9rem; color:#ccc;">Cartas na mão: <span id="ai-hand-count">11</span></div>
+                    </div>
+                    <!-- Balão de Fala -->
+                    <div id="ai-chat" class="chat-bubble">Olá! Bom jogo!</div>
+                </div>
+
+                <div class="score-board">
+                    <div>Você: <span id="score-player" class="gold-text">0</span></div>
+                    <div>IA: <span id="score-ai">0</span></div>
+                </div>
+            </div>
+
+            <!-- MESA CENTRAL -->
+            <div class="game-table">
+                <!-- Jogos Baixados -->
+                <div class="melds-container">
+                    <div class="melds-label">Jogos na Mesa</div>
+                    <div class="melds-row" id="ai-melds-row"></div>
+                    <div class="melds-row" id="player-melds-row"></div>
+                </div>
+
+                <!-- Baralhos -->
+                <div class="decks-row">
+                    <!-- Monte -->
+                    <div class="pile card-back" id="deck-pile" onclick="userAction('draw-deck')">
+                        <div style="text-align:center; color:white; font-weight:bold; background:rgba(0,0,0,0.6); padding:2px 8px; border-radius:4px;">Monte</div>
+                        <div class="pile-label">Comprar aqui</div>
+                    </div>
+                    
+                    <!-- Lixo -->
+                    <div class="pile" id="discard-pile" onclick="userAction('draw-discard')">
+                        <span style="color:#aaa; font-size:0.8rem;">Vazio</span>
+                        <div class="pile-label">Lixo</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ÁREA DO JOGADOR -->
+            <div class="player-zone">
+                <div id="status-text" class="status-msg">Sua vez! Compre uma carta.</div>
+                
+                <!-- Controles -->
+                <div class="action-bar" id="controls-draw">
+                    <button class="btn-action highlight" onclick="userAction('draw-deck')" aria-label="Comprar carta do monte fechado">Comprar do Monte</button>
+                    <button class="btn-action" id="btn-draw-discard" onclick="userAction('draw-discard')" aria-label="Comprar carta do lixo">Comprar do Lixo</button>
+                </div>
+
+                <div class="action-bar" id="controls-play" style="display:none;">
+                    <button class="btn-action highlight" onclick="userAction('meld')" aria-label="Baixar jogo selecionado">Baixar Jogo</button>
+                    <button class="btn-action" onclick="userAction('discard')" aria-label="Descartar carta selecionada">Descartar</button>
+                    <button class="btn-action" onclick="sortPlayerHand()" style="background:#eee;">Organizar</button>
+                    <button class="btn-action" onclick="showHint()" style="background:#ffd700; color:#000;">Ver Dica</button>
+                </div>
+
+                <!-- Mão -->
+                <div class="hand-container" id="player-hand">
+                    <!-- Cartas geradas via JS -->
+                </div>
+
+                <!-- Botões Rodapé -->
+                <div style="margin-top:10px; display:flex; justify-content:center; gap:15px;">
+                    <button class="btn-secondary" onclick="toggleHelp()">Como Jogar</button>
+                    <button class="btn-secondary" onclick="toggleSound()">Som On/Off</button>
+                    <button class="btn-secondary" onclick="confirmExit()">Voltar ao Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MODAL: COMO JOGAR -->
+    <div id="modal-help" class="modal-overlay">
+        <div class="modal-box">
+            <span class="modal-close" onclick="toggleHelp()">&times;</span>
+            <h2 class="gold-text" style="margin-bottom:20px;">Como jogar Buraco da Mente</h2>
+            
+            <div style="height:400px; overflow-y:auto; padding-right:10px;">
+                <div class="tutorial-step">
+                    <strong>Passo 1 – Recebendo suas cartas</strong>
+                    <p>Você recebe 11 cartas na sua mão, na parte de baixo da tela.</p>
+                </div>
+
+                <div class="tutorial-step">
+                    <strong>Passo 2 – Sua vez começa</strong>
+                    <p>Quando for a sua vez, o jogo avisará. Primeiro, você deve escolher onde comprar.</p>
+                </div>
+
+                <div class="tutorial-step">
+                    <strong>Passo 3 – Comprar uma carta</strong>
+                    <p>Toque em <b>'Comprar do Monte'</b> (carta surpresa) ou <b>'Comprar do Lixo'</b> (carta visível). Uma nova carta entrará na sua mão.</p>
+                    
+                    <div class="visual-guide">
+                        <div class="guide-box">Monte</div>
+                        <div class="guide-arrow">ou</div>
+                        <div class="guide-box">Lixo</div>
+                        <div class="guide-arrow">➜</div>
+                        <div class="guide-box">Sua Mão</div>
+                    </div>
+                </div>
+
+                <div class="tutorial-step">
+                    <strong>Passo 4 – Formando jogos</strong>
+                    <p>Junte cartas para baixar na mesa e ganhar pontos:</p>
+                    <ul>
+                        <li><b>Trincas:</b> 3 ou mais cartas do mesmo valor (ex: 7, 7, 7).</li>
+                        <li><b>Sequências:</b> 3 ou mais cartas seguidas do mesmo naipe (ex: 8, 9, 10 de Copas).</li>
+                    </ul>
+                    <p>Toque nas cartas para selecionar e clique em <b>'Baixar Jogo'</b>.</p>
+                </div>
+
+                <div class="tutorial-step">
+                    <strong>Passo 5 – Descartando</strong>
+                    <p>Para terminar sua vez, escolha uma carta que não serve e clique em <b>'Descartar'</b>. Ela vai para o lixo e passa a vez para a IA.</p>
+                </div>
+
+                <div class="tutorial-step">
+                    <strong>Como eu ganho?</strong>
+                    <p>A rodada termina quando alguém fica sem cartas na mão. Quem tiver mais pontos vence!</p>
+                </div>
+
+                <div class="tutorial-step">
+                    <strong>Dica importante</strong>
+                    <p>Não tenha pressa. O jogo é para treinar sua mente com calma. Se tiver dúvida, clique em 'Ver Dica'.</p>
+                </div>
+            </div>
+            
+            <div style="text-align:center; margin-top:20px;">
+                <button class="btn-main" onclick="toggleHelp()">Entendi, vamos jogar!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. MODAL: FIM DE RODADA -->
+    <div id="modal-end" class="modal-overlay">
+        <div class="modal-box" style="text-align:center;">
+            <h2 id="end-title" class="text-xl gold-text">Fim da Rodada!</h2>
+            <p id="end-msg" class="text-large" style="margin:20px 0;">Mensagem de resultado.</p>
+            
+            <div style="background:#eee; padding:15px; border-radius:10px; margin:20px 0;">
+                <p style="font-weight:bold;">Placar Final:</p>
+                <p id="end-score" style="font-size:1.2rem;"></p>
+            </div>
+            
+            <button class="btn-main" onclick="startRound()">Jogar Novamente</button>
+            <br>
+            <button class="btn-secondary" onclick="showScreen('screen-selection')" style="margin-top:10px; color:#333; border-color:#333;">Escolher Outro Parceiro</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Mensagem aqui</div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        /**
+         * LÓGICA DO JOGO - SCHOLA DA MENTE
+         * Arquitetura em Vanilla JS
+         */
+
+        // --- DADOS E CONSTANTES ---
+        const SUITS = ['♥', '♦', '♣', '♠']; // Copas, Ouros, Paus, Espadas
+        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        // Valores simplificados para ordenação e lógica (A=1 neste modo simples)
+        const VALUES = { 'A': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13 };
+
+        let soundEnabled = true;
+        
+        // Estado Global
+        let state = {
+            player: { name: 'Visitante', hand: [], score: 0 },
+            ai: { name: 'Bia', level: 'easy', hand: [], score: 0 },
+            deck: [],
+            discardPile: [],
+            melds: [], // { type: 'run'|'set', cards: [], owner: 'player'|'ai' }
+            turn: 'player', // 'player' ou 'ai'
+            phase: 'draw' // 'draw' ou 'play'
+        };
+
+        // --- SISTEMA DE ÁUDIO SINTETIZADO (Sem arquivos externos) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                if (type === 'draw') {
+                    osc.frequency.value = 600;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'meld') {
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.2);
+                    osc.type = 'triangle';
+                    gain.gain.value = 0.1;
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'win') {
+                    // Pequena fanfarra
+                    const now = audioCtx.currentTime;
+                    [523, 659, 784, 1046].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.value = freq;
+                        o.type = 'square';
+                        g.gain.value = 0.05;
+                        o.start(now + i*0.1);
+                        o.stop(now + i*0.1 + 0.2);
+                    });
+                }
+            } catch(e) { console.log('Audio error', e); }
+        }
+
+        // --- NAVEGAÇÃO E SETUP ---
+        function init() {
+            const storedName = localStorage.getItem('buraco_mente_name');
+            if (storedName) document.getElementById('player-name-input').value = storedName;
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function goToSelection() {
+            const nameInput = document.getElementById('player-name-input');
+            let name = nameInput.value.trim();
+            if (!name) name = "Amigo(a)";
+            state.player.name = name;
+            localStorage.setItem('buraco_mente_name', name);
+            
+            document.getElementById('greeting-text').innerText = `Olá, ${name}! Com quem você quer jogar hoje?`;
+            showScreen('screen-selection');
+        }
+
+        function startGame(aiName, level) {
+            state.ai.name = aiName;
+            state.ai.level = level;
+            
+            // Configurar visual da IA
+            const colors = { 'Bia': '#ff69b4', 'Leo': '#00bfff', 'Jack': '#9370db' };
+            const bgs = { 'Bia': '#ffe4e1', 'Leo': '#e0ffff', 'Jack': '#e6e6fa' };
+            
+            const avatar = document.getElementById('game-ai-avatar');
+            avatar.innerText = aiName[0]; // Primeira letra
+            avatar.style.borderColor = colors[aiName.split(' ')[0]]; // Corrigir Jack
+            avatar.style.background = bgs[aiName.split(' ')[0]];
+            
+            document.getElementById('game-ai-name').innerText = aiName;
+            
+            // Zerar placar da sessão
+            state.player.score = 0;
+            state.ai.score = 0;
+            
+            startRound();
+            showScreen('screen-game');
+            
+            setTimeout(() => aiTalk('start'), 1500);
+        }
+
+        // --- LÓGICA DO BARALHO ---
+        function createDeck() {
+            let deck = [];
+            // 2 Baralhos
+            for (let d = 0; d < 2; d++) {
+                for (let s of SUITS) {
+                    for (let r of RANKS) {
+                        deck.push({
+                            id: `card-${d}-${s}-${r}-${Math.random()}`,
+                            rank: r,
+                            suit: s,
+                            value: VALUES[r],
+                            color: (s === '♥' || s === '♦') ? 'red' : 'black',
+                            selected: false
+                        });
+                    }
+                }
+            }
+            return shuffle(deck);
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startRound() {
+            state.deck = createDeck();
+            state.discardPile = [state.deck.pop()]; // Inicia com 1 no lixo
+            
+            // Dar Cartas
+            state.player.hand = state.deck.splice(0, 11);
+            state.ai.hand = state.deck.splice(0, 11);
+            
+            state.melds = [];
+            state.turn = 'player';
+            state.phase = 'draw';
+            
+            // Ordenar mão inicial
+            sortHand(state.player.hand);
+            sortHand(state.ai.hand);
+
+            document.getElementById('modal-end').style.display = 'none';
+            renderGame();
+        }
+
+        // --- RENDERIZAÇÃO ---
+        function renderGame() {
+            // Header
+            document.getElementById('score-player').innerText = state.player.score;
+            document.getElementById('score-ai').innerText = state.ai.score;
+            document.getElementById('ai-hand-count').innerText = state.ai.hand.length;
+
+            // Mesa: Lixo
+            const discardEl = document.getElementById('discard-pile');
+            discardEl.innerHTML = '<span style="color:#aaa; font-size:0.8rem;">Vazio</span><div class="pile-label">Lixo</div>';
+            if (state.discardPile.length > 0) {
+                const top = state.discardPile[state.discardPile.length - 1];
+                discardEl.innerHTML = ''; // Limpar label
+                discardEl.appendChild(createCardElement(top, false));
+                const label = document.createElement('div');
+                label.className = 'pile-label';
+                label.innerText = 'Lixo';
+                discardEl.appendChild(label);
+            }
+
+            // Mesa: Melds
+            const aiMeldsRow = document.getElementById('ai-melds-row');
+            const plMeldsRow = document.getElementById('player-melds-row');
+            aiMeldsRow.innerHTML = '';
+            plMeldsRow.innerHTML = '';
+            
+            state.melds.forEach(meld => {
+                const group = document.createElement('div');
+                group.className = 'meld-group';
+                meld.cards.forEach(c => {
+                    const el = createCardElement(c, false);
+                    el.classList.add('mini');
+                    group.appendChild(el);
+                });
+                
+                if (meld.owner === 'ai') aiMeldsRow.appendChild(group);
+                else plMeldsRow.appendChild(group);
+            });
+
+            // Jogador: Mão
+            const handEl = document.getElementById('player-hand');
+            handEl.innerHTML = '';
+            state.player.hand.forEach(c => {
+                const el = createCardElement(c, true);
+                if (c.selected) el.classList.add('selected');
+                el.onclick = () => toggleSelect(c);
+                handEl.appendChild(el);
+            });
+
+            // Jogador: Status e Botões
+            const statusEl = document.getElementById('status-text');
+            const drawBtns = document.getElementById('controls-draw');
+            const playBtns = document.getElementById('controls-play');
+            const btnDiscardDraw = document.getElementById('btn-draw-discard');
+
+            if (state.turn === 'player') {
+                if (state.phase === 'draw') {
+                    statusEl.innerText = `Sua vez, ${state.player.name}. Compre uma carta.`;
+                    drawBtns.style.display = 'flex';
+                    playBtns.style.display = 'none';
+                    btnDiscardDraw.disabled = state.discardPile.length === 0;
+                } else {
+                    statusEl.innerText = "Baixe jogos ou descarte uma carta para encerrar.";
+                    drawBtns.style.display = 'none';
+                    playBtns.style.display = 'flex';
+                }
+            } else {
+                statusEl.innerText = `${state.ai.name} está pensando...`;
+                drawBtns.style.display = 'none';
+                playBtns.style.display = 'none';
+            }
+        }
+
+        function createCardElement(card, interactive) {
+            const el = document.createElement('div');
+            el.className = `card ${card.color}`;
+            el.innerHTML = `
+                <div class="card-corner"><span>${card.rank}</span><span>${card.suit}</span></div>
+                <div class="card-center">${card.suit}</div>
+                <div class="card-corner bottom"><span>${card.rank}</span><span>${card.suit}</span></div>
+            `;
+            return el;
+        }
+
+        // --- INTERAÇÃO DO JOGADOR ---
+        function toggleSelect(card) {
+            if (state.turn !== 'player' || state.phase !== 'play') return;
+            card.selected = !card.selected;
+            renderGame();
+        }
+
+        function userAction(action) {
+            if (state.turn !== 'player') return;
+
+            if (action === 'draw-deck') {
+                if (state.deck.length === 0) { endGame(); return; }
+                const card = state.deck.pop();
+                state.player.hand.push(card);
+                showToast("Você comprou do monte");
+                playSound('draw');
+                finishDraw();
+            }
+            else if (action === 'draw-discard') {
+                // REGRA SIMPLIFICADA: Compra apenas o topo (conforme pedido na prompt)
+                if (state.discardPile.length === 0) return;
+                const card = state.discardPile.pop();
+                state.player.hand.push(card);
+                showToast("Você comprou do lixo");
+                playSound('draw');
+                finishDraw();
+            }
+            else if (action === 'meld') {
+                tryMeldPlayer();
+            }
+            else if (action === 'discard') {
+                const selected = state.player.hand.filter(c => c.selected);
+                if (selected.length !== 1) {
+                    showToast("Selecione UMA carta para descartar");
+                    return;
+                }
+                const card = selected[0];
+                state.player.hand = state.player.hand.filter(c => c !== card); // Remove
+                card.selected = false;
+                state.discardPile.push(card);
+                
+                playSound('draw');
+                
+                // Checar batida
+                if (state.player.hand.length === 0) {
+                    endRound('player');
+                } else {
+                    state.turn = 'ai';
+                    state.phase = 'draw';
+                    renderGame();
+                    setTimeout(aiTurn, 1500);
+                }
+            }
+        }
+
+        function finishDraw() {
+            state.phase = 'play';
+            sortHand(state.player.hand);
+            renderGame();
+        }
+
+        function sortPlayerHand() {
+            sortHand(state.player.hand);
+            renderGame();
+            showToast("Mão organizada!");
+        }
+
+        function sortHand(hand) {
+            // Ordena por Naipe e Valor
+            hand.sort((a, b) => {
+                if (a.suit !== b.suit) return a.suit.localeCompare(b.suit);
+                return a.value - b.value;
+            });
+        }
+
+        // --- LÓGICA DE JOGO (MELDS) ---
+        function tryMeldPlayer() {
+            const selected = state.player.hand.filter(c => c.selected);
+            if (selected.length < 3) {
+                showToast("Selecione pelo menos 3 cartas");
+                return;
+            }
+
+            const valid = checkMeld(selected);
+            if (valid) {
+                // Remover da mão
+                state.player.hand = state.player.hand.filter(c => !c.selected);
+                selected.forEach(c => c.selected = false);
+                
+                // Adicionar mesa
+                state.melds.push({ owner: 'player', cards: selected });
+                state.player.score += (selected.length * 10); // Pontuação simples
+                
+                playSound('meld');
+                showToast("Jogo baixado! +Pontos");
+                aiTalk('good');
+                
+                // Checar batida sem descarte? (Opcional, mas geralmente precisa descartar. Vamos permitir bater direto se mão vazia)
+                if (state.player.hand.length === 0) {
+                    endRound('player');
+                } else {
+                    renderGame();
+                }
+            } else {
+                showToast("Combinação inválida (Trinca ou Sequência)");
+            }
+        }
+
+        function checkMeld(cards) {
+            // Ordenar para verificação
+            const sorted = [...cards].sort((a, b) => a.value - b.value);
+            
+            // 1. Trinca (mesmo valor)
+            const isSet = sorted.every(c => c.value === sorted[0].value);
+            if (isSet) return true;
+
+            // 2. Sequência (mesmo naipe, valores seguidos)
+            const isRun = sorted.every((c, i) => {
+                if (i === 0) return true;
+                return (c.suit === sorted[0].suit) && (c.value === sorted[i-1].value + 1);
+            });
+            if (isRun) return true;
+
+            return false;
+        }
+
+        // --- INTELIGÊNCIA ARTIFICIAL ---
+        function aiTurn() {
+            // 1. Comprar
+            // IA Simples: Se lixo serve (tem par), pega. Senão monte.
+            let pickedFromDiscard = false;
+            if (state.discardPile.length > 0) {
+                const top = state.discardPile[state.discardPile.length - 1];
+                // Verifica se tem 2 cartas iguais na mão para fazer trinca
+                const match = state.ai.hand.filter(c => c.value === top.value).length >= 2;
+                if (match && state.ai.level !== 'easy') {
+                    state.ai.hand.push(state.discardPile.pop());
+                    pickedFromDiscard = true;
+                }
+            }
+            
+            if (!pickedFromDiscard) {
+                if (state.deck.length === 0) { endGame(); return; }
+                state.ai.hand.push(state.deck.pop());
+            }
+            
+            renderGame(); // Atualizar contagem carta
+
+            setTimeout(() => {
+                // 2. Tentar Baixar (Trincas apenas, para simplificar IA neste arquivo único)
+                // Agrupar por valor
+                const counts = {};
+                state.ai.hand.forEach(c => {
+                    counts[c.value] = counts[c.value] || [];
+                    counts[c.value].push(c);
+                });
+
+                for (let val in counts) {
+                    if (counts[val].length >= 3) {
+                        const meldCards = counts[val];
+                        state.melds.push({ owner: 'ai', cards: meldCards });
+                        state.ai.score += (meldCards.length * 10);
+                        // Remover da mão
+                        state.ai.hand = state.ai.hand.filter(c => !meldCards.includes(c));
+                        renderGame();
+                        playSound('meld');
+                    }
+                }
+
+                // Checar batida
+                if (state.ai.hand.length === 0) {
+                    endRound('ai');
+                    return;
+                }
+
+                // 3. Descartar
+                // Descarta a primeira que não tem par na mão (simples)
+                setTimeout(() => {
+                    let discardIdx = 0;
+                    // Lógica levemente melhor para Leo/Jack
+                    if (state.ai.level !== 'easy') {
+                        // Tentar achar carta sem par
+                        const single = state.ai.hand.findIndex(c => {
+                            return state.ai.hand.filter(x => x.value === c.value).length === 1;
+                        });
+                        if (single !== -1) discardIdx = single;
+                    }
+
+                    const disc = state.ai.hand.splice(discardIdx, 1)[0];
+                    state.discardPile.push(disc);
+                    playSound('draw');
+
+                    if (state.ai.hand.length === 0) {
+                        endRound('ai');
+                    } else {
+                        state.turn = 'player';
+                        state.phase = 'draw';
+                        renderGame();
+                    }
+                }, 1000);
+            }, 1500);
+        }
+
+        // --- CHAT DA IA ---
+        const dialogues = {
+            'start': {
+                'Bia': "Vamos jogar com calma, {name}.",
+                'Leo': "Prepare-se, {name}. Vamos nessa!",
+                'Jack': "Mostre-me sua estratégia, {name}."
+            },
+            'good': {
+                'Bia': "Uau! Que jogada boa!",
+                'Leo': "Boa visão de jogo, {name}.",
+                'Jack': "Impressionante. Continuemos."
+            },
+            'win': {
+                'Bia': "Oba! Ganhei essa, mas foi divertido!",
+                'Leo': "Boa partida. Venci por pouco.",
+                'Jack': "A estratégia prevaleceu."
+            },
+            'lose': {
+                'Bia': "Parabéns, {name}! Você joga muito!",
+                'Leo': "Você me venceu. Muito bem!",
+                'Jack': "Reconheço sua habilidade. Parabéns."
+            }
+        };
+
+        function aiTalk(type) {
+            const aiKey = state.ai.name.split(',')[0].split(' ')[0]; // Pega primeiro nome
+            const key = (aiKey === 'Mestre') ? 'Jack' : aiKey; // Ajuste para Mestre Jack
+            
+            let text = dialogues[type][key] || "Vamos jogar!";
+            text = text.replace('{name}', state.player.name);
+            
+            const bubble = document.getElementById('ai-chat');
+            bubble.innerText = text;
+            bubble.classList.add('visible');
+            setTimeout(() => bubble.classList.remove('visible'), 4000);
+        }
+
+        // --- SISTEMA DE DICAS ---
+        function showHint() {
+            // Dica simples baseada no estado
+            if (state.phase === 'draw') {
+                showToast("Dica: Compre uma carta para começar.");
+            } else {
+                // Checar se tem jogo possível na mão
+                const hasSet = checkHandForSet();
+                if (hasSet) showToast("Dica: Você tem cartas iguais! Tente baixá-las.");
+                else showToast("Dica: Selecione uma carta que não serve e descarte.");
+            }
+        }
+        
+        function checkHandForSet() {
+            const counts = {};
+            state.player.hand.forEach(c => { counts[c.value] = (counts[c.value] || 0) + 1; });
+            return Object.values(counts).some(qtd => qtd >= 3);
+        }
+
+        // --- FIM DE JOGO ---
+        function endRound(winner) {
+            playSound('win');
+            
+            const modal = document.getElementById('modal-end');
+            const title = document.getElementById('end-title');
+            const msg = document.getElementById('end-msg');
+            const score = document.getElementById('end-score');
+
+            // Penalidade por cartas na mão (-5 por carta)
+            const playerPenalty = state.player.hand.length * 5;
+            const aiPenalty = state.ai.hand.length * 5;
+            state.player.score -= playerPenalty;
+            state.ai.score -= aiPenalty;
+            // Evitar negativo
+            if (state.player.score < 0) state.player.score = 0;
+            if (state.ai.score < 0) state.ai.score = 0;
+
+            if (winner === 'player') {
+                title.innerText = "Parabéns! Você Venceu!";
+                msg.innerText = `Excelente memória e planejamento, ${state.player.name}!`;
+                aiTalk('lose');
+            } else {
+                title.innerText = `${state.ai.name} Venceu`;
+                msg.innerText = "Foi uma ótima partida. Jogar exercita o cérebro!";
+                aiTalk('win');
+            }
+            
+            score.innerHTML = `Você: <b>${state.player.score}</b> <br> IA: <b>${state.ai.score}</b>`;
+            modal.style.display = 'flex';
+        }
+        
+        function endGame() {
+            // Caso acabe o baralho
+            endRound(state.player.score > state.ai.score ? 'player' : 'ai');
+        }
+
+        // --- UTILITÁRIOS ---
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.className = "show";
+            setTimeout(() => t.className = t.className.replace("show", ""), 3000);
+        }
+
+        function toggleHelp() {
+            const el = document.getElementById('modal-help');
+            el.style.display = (el.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            showToast(`Som: ${soundEnabled ? "Ligado" : "Desligado"}`);
+        }
+
+        function confirmExit() {
+            if (confirm("Quer mesmo voltar ao menu? O jogo atual será perdido.")) {
+                showScreen('screen-selection');
+            }
+        }
+
+        // Iniciar
+        init();
+
+    </script>
+</body>
+</html>
